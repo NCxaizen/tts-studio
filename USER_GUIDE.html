@@ -25,6 +25,17 @@
     --line:#38383a; --accent:#2997ff; --accent-soft:rgba(41,151,255,.16);
     --num:#2a2a2c;
   }
+  /* Increase Contrast: stronger secondary text and edges, in both themes */
+  @media (prefers-contrast: more){
+    :root{ --muted:#3f4249; --faint:#55585f; --line:#8e9099; }
+  }
+  @media (prefers-contrast: more) and (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){ --muted:#d1d1d6; --faint:#aeaeb2; --line:#6e6e73; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
+  }
   *{box-sizing:border-box}
   html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;scroll-behavior:smooth}
   body{margin:0;background:var(--bg);color:var(--text);
@@ -33,7 +44,7 @@
   .container{max-width:720px;margin:0 auto;padding:0 24px}
   section{padding:76px 0;border-bottom:1px solid var(--line)}
   section.panel{background:var(--panel);border-bottom:none}
-  .eyebrow{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);margin:0 0 14px}
+  .eyebrow{font-size:14px;font-weight:600;letter-spacing:-.005em;color:var(--accent);margin:0 0 12px}   /* title case, not all caps */
   h1{font-size:clamp(40px,7vw,60px);line-height:1.05;font-weight:600;letter-spacing:-.03em;margin:0;text-wrap:balance}
   h2{font-size:clamp(28px,4.5vw,38px);line-height:1.1;font-weight:600;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
   h3{font-size:21px;font-weight:600;letter-spacing:-.01em;margin:0 0 4px}
@@ -71,15 +82,14 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px}
   .card h3{font-size:22px;margin-bottom:8px}
   .card p{margin:0;color:var(--muted);font-size:16px}
-  .card .tag{display:inline-block;margin-bottom:16px;font-size:13px;font-weight:600;color:var(--accent);
-    text-transform:uppercase;letter-spacing:.07em}
+  .card .tag{display:inline-block;margin-bottom:16px;font-size:14px;font-weight:600;color:var(--accent)}
   @media (max-width:640px){ .grid2,.grid2.three{grid-template-columns:1fr} ol.steps li{grid-template-columns:42px 1fr;gap:15px} ol.steps li::before{width:38px;height:38px;font-size:17px} }
 
   /* Format table */
   .table{margin-top:30px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
   .table .trow{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;padding:15px 20px;border-bottom:1px solid var(--line)}
   .table .trow:last-child{border-bottom:none}
-  .table .trow.head{background:var(--panel);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  .table .trow.head{background:var(--panel);font-size:14px;font-weight:600;color:var(--muted)}
   .table .trow b{font-weight:590}
   .table .trow span{color:var(--muted);font-size:15px}
 
@@ -133,7 +143,7 @@
 
 <section class="panel">
   <div class="container">
-    <p class="eyebrow">Getting started</p>
+    <p class="eyebrow">Getting Started</p>
     <h2>Open the app</h2>
     <p>Open your TTS Studio link in any modern browser. There's nothing to install. The page loads with <b>Single</b> mode ready to go.</p>
   </div>
@@ -141,7 +151,7 @@
 
 <section>
   <div class="container">
-    <p class="eyebrow">Single mode</p>
+    <p class="eyebrow">Single Mode</p>
     <h2>Make one clip</h2>
     <ol class="steps">
       <li>
@@ -178,7 +188,7 @@
 
 <section class="panel">
   <div class="container">
-    <p class="eyebrow">Bulk mode</p>
+    <p class="eyebrow">Bulk Mode</p>
     <h2>Make many at once</h2>
     <ol class="steps">
       <li>
@@ -244,7 +254,7 @@
     <h2>Output formats</h2>
     <p class="muted">Choose the one your system expects. Telephony systems usually want 8&nbsp;kHz.</p>
     <div class="table">
-      <div class="trow head"><span>Format</span><span>Best for</span></div>
+      <div class="trow head"><span>Format</span><span>Best For</span></div>
       <div class="trow"><b>PCM · 8&nbsp;kHz · mono</b><span>Telephony / IVR</span></div>
       <div class="trow"><b>PCM · 16&nbsp;kHz · mono</b><span>Wideband voice</span></div>
       <div class="trow"><b>PCM · 44.1&nbsp;kHz · mono</b><span>High quality</span></div>
@@ -257,7 +267,7 @@
 
 <section>
   <div class="container">
-    <p class="eyebrow">Good to know</p>
+    <p class="eyebrow">Good to Know</p>
     <h2>Tips</h2>
     <ul class="tips">
       <li><b>Listen before you export.</b> Preview the mix so the music sits under the voice, not over it.</li>

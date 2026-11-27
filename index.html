@@ -3,88 +3,274 @@
 <link rel="icon" href="/favicon.ico" sizes="any"/>
 <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg"/>
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"/>
-<meta name="theme-color" content="#0071e3"/>
+<meta name="theme-color" content="#eef2f8" media="(prefers-color-scheme: light)"/>
+<meta name="theme-color" content="#05070c" media="(prefers-color-scheme: dark)"/>
 <style>
+  /* Liquid Glass, after Apple's "Adopting Liquid Glass" guidance:
+     - Glass belongs to the navigation layer that floats above content: the mode switch is the
+       one piece of true, refracting liquid glass (see #modeTabs).
+     - "Don't use Liquid Glass in the content layer": cards, fields and tables are a plain
+       translucent material with no glass rim or highlights.
+     - Controls borrow glass only while you use them: slider and switch knobs, and the
+       selection in segmented controls, turn to glass during interaction.
+     - Buttons follow the system styles: prominent (tinted) glass for primary actions, clear
+       glass for secondary ones.
+     - Every color has light, dark and increased-contrast variants; Reduce Transparency and
+       Reduce Motion are honoured throughout. */
   :root{
-    --bg:#fbfbfd; --card:#ffffff; --card2:#f5f5f7; --line:#d2d2d7;
-    --txt:#1d1d1f; --muted:#6e6e73; --accent:#0071e3; --accent-hover:#0077ed; --accent2:#0071e3;
-    --ok:#1d9e5e; --err:#d70015; --busy:#9a6a00;
-    --shadow:0 4px 24px rgba(0,0,0,.06); --ring:rgba(0,113,227,.35);
+    --bg:#eef2f8;
+    --wall:radial-gradient(60% 50% at 10% 6%, rgba(0,122,255,.30), transparent 70%),
+           radial-gradient(48% 44% at 90% 14%, rgba(175,82,222,.22), transparent 70%),
+           radial-gradient(55% 50% at 80% 90%, rgba(90,200,250,.30), transparent 70%),
+           radial-gradient(45% 40% at 14% 86%, rgba(255,105,180,.14), transparent 70%);
+    --txt:#1d1d1f; --muted:#5d6169; --accent:#0071e3; --accent2:#0066cc;
+    --ok:#127443; --err:#d70015; --busy:#8a5d00;
+    --surface:rgba(255,255,255,.66);     /* cards */
+    --card2:rgba(255,255,255,.55);       /* nested surfaces: rows, drop zone, pills */
+    --field:rgba(255,255,255,.88);       /* inputs, tables */
+    --field-head:rgba(246,248,252,.98);  /* sticky table header: opaque so rows don't show through */
+    --line:rgba(60,70,90,.16); --chip:rgba(90,100,125,.10); --card-line:rgba(60,70,90,.09);
+    --seg-track:rgba(118,118,128,.12);   /* Apple's tertiary fill, used for segmented-control tracks */
+    --track:rgba(60,70,90,.16); --switch-off:rgba(100,108,125,.3); --switch-edge:rgba(50,56,70,.62); --switch-on:#1b8f40;
+    --glass:rgba(255,255,255,.42); --glass-strong:rgba(255,255,255,.80);
+    --rim:rgba(255,255,255,.75); --hl:rgba(255,255,255,.95);
+    --btn:linear-gradient(180deg,#1279ea,#005fcc); --btn-glow:rgba(0,113,227,.32);
+    --shadow:0 10px 40px rgba(20,40,80,.10),0 1px 2px rgba(20,40,80,.06);
+    --ring:rgba(0,113,227,.30);
+    /* mode switch: blue in light mode (white labels: inactive 5.0:1, active on its capsule 4.6:1) */
+    --tabbar:#0560dc; --tabbar-rim:rgba(0,0,0,0); --lens-tint:rgba(255,255,255,.08); --tab-sel:rgba(255,255,255,.12);
+    --tab-ink:rgba(255,255,255,.92); --tabbar-shadow:0 14px 34px rgba(5,96,220,.32),0 2px 6px rgba(5,60,140,.18);
+    --seg-solid:#e7e8ed;   /* the segmented track as it renders on a card, opaque — drawn inside the glass */
+    --knob-face:#f3f5f9; --track-solid:#dcdfe5;   /* the card and slider track, opaque — drawn inside the slider knob */
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#000000; --card:#1c1c1e; --card2:#2c2c2e; --line:#38383a;
-      --txt:#f5f5f7; --muted:#98989d; --accent:#2997ff; --accent-hover:#4aa8ff; --accent2:#2997ff;
-      --ok:#30d158; --err:#ff453a; --busy:#ffd60a;
-      --shadow:0 4px 28px rgba(0,0,0,.5); --ring:rgba(41,151,255,.4);
+      --bg:#05070c;
+      --wall:radial-gradient(60% 50% at 10% 6%, rgba(10,132,255,.34), transparent 70%),
+             radial-gradient(48% 44% at 90% 14%, rgba(191,90,242,.26), transparent 70%),
+             radial-gradient(55% 50% at 80% 90%, rgba(100,210,255,.18), transparent 70%),
+             radial-gradient(45% 40% at 14% 86%, rgba(255,55,95,.12), transparent 70%);
+      --txt:#f5f5f7; --muted:#a1a1a8; --accent:#2997ff; --accent2:#5ab0ff;
+      --ok:#30d158; --err:#ff6159; --busy:#ffd60a;
+      --surface:rgba(28,30,38,.62); --card2:rgba(255,255,255,.06);
+      --field:rgba(10,12,18,.55); --field-head:rgba(30,32,40,.98);
+      --line:rgba(255,255,255,.12); --chip:rgba(255,255,255,.09); --card-line:rgba(255,255,255,.08);
+      --seg-track:rgba(118,118,128,.24);
+      --track:rgba(255,255,255,.16); --switch-off:rgba(255,255,255,.18); --switch-edge:rgba(255,255,255,.44); --switch-on:#30d158;
+      --glass:rgba(255,255,255,.08); --glass-strong:rgba(255,255,255,.20);
+      --rim:rgba(255,255,255,.14); --hl:rgba(255,255,255,.22);
+      --btn:linear-gradient(180deg,#1279ea,#005fcc); --btn-glow:rgba(41,151,255,.30);
+      --shadow:0 10px 40px rgba(0,0,0,.45);
+      --ring:rgba(41,151,255,.4);
+      --tabbar:#16171c; --tabbar-rim:rgba(255,255,255,.10); --lens-tint:rgba(255,255,255,.22); --tab-sel:rgba(255,255,255,.15);
+      --tab-ink:rgba(255,255,255,.55); --tabbar-shadow:0 14px 34px rgba(10,15,30,.28),0 2px 6px rgba(0,0,0,.18);
+      --seg-solid:#2e3037; --knob-face:#1f2129; --track-solid:#3b3d45;
     }
   }
+  /* "Reduce transparency" (macOS / iOS accessibility): solid surfaces, no blur, no wallpaper */
+  @media (prefers-reduced-transparency: reduce){
+    :root{ --wall:none; --surface:#fff; --card2:#f5f5f7; --field:#fff; --glass:#fff; --glass-strong:#fff; }
+  }
+  @media (prefers-reduced-transparency: reduce){
+    #modeTabs span.thumb.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:#3a3a3f}   /* span.: outranks the lens rules below; solid lens */
+    #modeTabs span.thumb.glass::before{display:none}
+    #engineSeg span.thumb.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--glass-strong)}
+  }
+  @media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark){
+    :root{ --surface:#1c1c1e; --card2:#2c2c2e; --field:#1c1c1e; --glass:#2c2c2e; --glass-strong:#48484a; }
+  }
+  /* Increase Contrast: every surface more opaque, every edge and secondary text stronger */
+  @media (prefers-contrast: more){
+    :root{ --surface:rgba(255,255,255,.95); --card2:rgba(255,255,255,.92); --field:#fff; --muted:#3f4249;
+           --line:rgba(30,35,50,.45); --card-line:rgba(30,35,50,.35); --track:rgba(40,45,60,.45); --seg-track:rgba(90,90,100,.3);
+           --switch-off:rgba(60,66,80,.45); --switch-edge:rgba(30,35,50,.85); --switch-on:#146c31;
+           --tabbar:#0047b3; --tab-ink:#fff; --tab-sel:rgba(255,255,255,.2); --track-solid:#9aa0ab;
+           --rim:rgba(30,35,50,.35); --lens-tint:rgba(255,255,255,.16); }
+  }
+  @media (prefers-contrast: more) and (prefers-color-scheme: dark){
+    :root{ --surface:rgba(20,22,28,.97); --card2:rgba(255,255,255,.1); --field:rgba(0,0,0,.75); --muted:#d1d1d6;
+           --line:rgba(255,255,255,.42); --card-line:rgba(255,255,255,.32); --track:rgba(255,255,255,.42); --seg-track:rgba(150,150,160,.45);
+           --switch-off:rgba(255,255,255,.3); --switch-edge:rgba(255,255,255,.7); --rim:rgba(255,255,255,.4); --lens-tint:rgba(255,255,255,.3);
+           --tabbar:#16171c; --tab-ink:rgba(255,255,255,.82); --track-solid:#6b6e78; }
+  }
+
   *{box-sizing:border-box}
   html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
   body{margin:0;background:var(--bg);color:var(--txt);
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
     font-size:16px;line-height:1.5;padding:0 20px 80px}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--wall),var(--bg);pointer-events:none}
   .wrap{max-width:860px;margin:0 auto}
   header.hero{text-align:center;padding:64px 0 34px}
   h1{margin:0 0 8px;font-size:44px;line-height:1.07;font-weight:600;letter-spacing:-.022em}
   h2{margin:0 0 20px;font-size:22px;font-weight:600;letter-spacing:-.01em;color:var(--txt)}
   .sub{color:var(--muted);margin:0;font-size:19px;font-weight:400;letter-spacing:-.01em}
-  .card{background:var(--card);border:1px solid rgba(0,0,0,.04);border-radius:22px;padding:30px;margin:0 auto 22px;box-shadow:var(--shadow)}
+  .card{background:var(--surface);border:1px solid var(--card-line);border-radius:26px;padding:30px;margin:0 auto 22px;
+    box-shadow:var(--shadow)}   /* content layer: a plain material, deliberately not glass */
   label{display:block;font-weight:590;margin:20px 0 8px;font-size:14px;letter-spacing:-.01em}
   .muted{color:var(--muted);font-size:14px}
   textarea,input[type=text],input[type=number],select{
-    width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--txt);
-    padding:12px 14px;font:inherit;font-size:15px;transition:border-color .15s,box-shadow .15s;outline:none}
+    width:100%;background:var(--field);border:1px solid var(--line);border-radius:14px;color:var(--txt);
+    padding:12px 14px;font:inherit;font-size:15px;transition:border-color .15s,box-shadow .15s;outline:none;
+    box-shadow:inset 0 1px 2px rgba(20,40,80,.05)}
   textarea:focus,input[type=text]:focus,input[type=number]:focus,select:focus{
     border-color:var(--accent);box-shadow:0 0 0 4px var(--ring)}
   textarea{min-height:110px;resize:vertical;line-height:1.5}
   .row{display:flex;gap:16px;flex-wrap:wrap}
   .row>div{flex:1;min-width:160px}
-  .btn{display:inline-block;background:var(--accent);color:#fff;border:none;border-radius:980px;
+
+  /* buttons: primary is tinted glass, secondary is clear glass */
+  .btn{display:inline-block;background:var(--btn);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:980px;
     padding:11px 22px;font:inherit;font-size:15px;font-weight:500;letter-spacing:-.01em;cursor:pointer;
-    text-decoration:none;text-align:center;transition:background .15s,transform .05s}
-  .btn:hover{background:var(--accent-hover)}
+    text-decoration:none;text-align:center;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.08),0 6px 18px var(--btn-glow);
+    transition:filter .15s,background .15s,transform .05s}
+  .btn:hover{filter:brightness(1.07)}
   .btn:active{transform:scale(.97)}
-  .btn.secondary{background:var(--card2);color:var(--txt)}
-  .btn.secondary:hover{background:var(--line)}
-  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.secondary{background:var(--glass);color:var(--txt);border-color:var(--rim);
+    box-shadow:inset 0 1px 0 var(--hl),0 4px 14px rgba(20,40,80,.08)}
+  .btn.secondary:hover{background:var(--glass-strong);filter:none}
+  .btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
   .row-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:22px}
   .status{font-size:14px}
   .status.ok{color:var(--ok)} .status.err{color:var(--err)} .status.busy{color:var(--busy)}
   audio{width:100%;margin-top:16px}
-  .seg{position:relative;display:inline-flex;background:var(--card2);border-radius:12px;padding:3px;gap:3px;margin-bottom:4px}
-  .seg .thumb{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:9px;background:var(--card);
-    box-shadow:0 1px 4px rgba(0,0,0,.14);z-index:0;pointer-events:none;
-    transition:left .34s cubic-bezier(.32,.72,0,1),width .34s cubic-bezier(.32,.72,0,1)}
-  @media (prefers-color-scheme: dark){ .seg .thumb{background:#48484a} }
-  .seg button{position:relative;z-index:1;background:transparent;color:var(--txt);border:none;border-radius:9px;
-    padding:9px 22px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;
+
+  /* Segmented controls. At rest the selection is a solid capsule inside the track; while it moves it
+     lifts into refracting Liquid Glass bigger than the track, then settles back (initLens drives it). */
+  .seg{position:relative;display:inline-flex;background:var(--seg-track);border:1px solid transparent;border-radius:999px;
+    padding:4px;gap:3px;margin-bottom:4px}
+  .seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:0;border-radius:999px;background:var(--glass-strong);
+    box-shadow:inset 0 1px 0 var(--hl),inset 0 -1px 0 rgba(255,255,255,.25),0 2px 10px rgba(20,40,80,.16);
+    z-index:0;pointer-events:none}
+  .seg button,.seg .ghost-btn{position:relative;z-index:1;background:transparent;color:var(--txt);border:none;border-radius:999px;
+    padding:9px 22px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;text-align:center;
     transition:color .2s ease;-webkit-tap-highlight-color:transparent}
-  .seg button.active{font-weight:590}
+  .seg button.active,.seg .ghost-btn.active{font-weight:590}
+  /* Mode switch: a dark capsule with a liquid-glass lens over the active tab. The lens is taller
+     than the bar, so its top and bottom show the real page behind it — lightened by its
+     backdrop-filter, and live as content scrolls under the sticky bar — while a soft black bulge
+     inside reads as the bar magnified by the glass. The bar itself must stay free of filters,
+     opacity and backdrop-filter: any of those would stop the lens from seeing past it. */
+  #modeTabs{position:sticky;top:14px;z-index:20;background:var(--tabbar);border:none;padding:6px;gap:0;
+    box-shadow:0 0 0 1px var(--tabbar-rim),var(--tabbar-shadow)}
+  #modeTabs button,#modeTabs .ghost-btn{display:flex;justify-content:center;padding:8px 6px;color:var(--tab-ink);font-size:13px;
+    font-weight:500;transition:color .25s ease,text-shadow .25s ease}
+  #modeTabs button:hover{color:#fff}
+  #modeTabs button:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:-3px;border-radius:16px}
+  #modeTabs button.active,#modeTabs .ghost-btn.active{color:#fff;text-shadow:0 0 10px rgba(255,255,255,.6)}
+  #modeTabs .fit{display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.2;white-space:nowrap}
+  #modeTabs svg{width:22px;height:22px;fill:currentColor;transition:filter .25s ease}
+  #modeTabs button.active svg,#modeTabs .ghost-btn.active svg{filter:drop-shadow(0 0 6px rgba(255,255,255,.85))}
+  /* Liquid-glass selection, shared by both segmented controls (initLens). At rest: a capsule fitted
+     inside the active segment. While moving: clear glass that swells past the track, refracting what is
+     under it, then shrinks back into the new segment. The --lx, --ly, --lw, --bw, --bh and --lens-filter
+     variables are set per frame by initLens. */
+  /* A no-op backdrop filter at rest keeps the selection on its own compositing layer, and the labels get
+     theirs, so lifting into glass only swaps the filter — creating layers mid-move can drop a frame of
+     the labels. */
+  .seg.lens .thumb{overflow:hidden;transition:background .18s ease,box-shadow .18s ease;
+    -webkit-backdrop-filter:brightness(1);backdrop-filter:brightness(1)}
+  .seg.lens button{will-change:transform}
+  #modeTabs .thumb{top:6px;bottom:6px;border-radius:999px}
+  #modeTabs .thumb:not(.glass){background:var(--tab-sel);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}   /* resting, on the dark bar */
+  .seg.lens .thumb.glass{z-index:2;background:var(--lens-tint);   /* above the labels: the glass shows its own magnified copy */
+    -webkit-backdrop-filter:blur(.8px) brightness(1.15) saturate(1.05);backdrop-filter:blur(.8px) brightness(1.15) saturate(1.05);
+    box-shadow:inset 0 0 6px rgba(0,0,0,.14),
+               inset 0 3px 3px -2px rgba(100,160,255,.55),inset 0 -3px 3px -2px rgba(100,160,255,.55),  /* chromatic fringe */
+               0 12px 28px rgba(0,0,0,.3)}
+  /* Inside the glass: a copy of the bar (::before) and of its labels (.lens-ghost), aligned to the real
+     ones and magnified. The labels are real text re-rendered at the larger size — crisp, where bending
+     pixels to magnify them looks blocky. Around the bar, the page shows through the glass. */
+  .seg.lens .thumb::before{content:"";position:absolute;left:calc(-1 * var(--lx,0px));top:var(--ly,0px);
+    width:var(--bw,100%);height:var(--bh,100%);border-radius:999px;background:var(--tabbar);display:none;
+    box-shadow:0 0 5px 1px rgba(0,0,0,.35);   /* soft edge where the bar's outline refracts */
+    transform:scale(1.02,1.03);transform-origin:calc(var(--lx,0px) + var(--lw,0px) / 2) 50%}
+  .seg.lens .thumb.glass::before{display:block}
+  #engineSeg .thumb::before{background:var(--seg-solid);box-shadow:none}   /* the light track, opaque, so the labels under the glass are covered */
+  .lens-ghost{position:absolute;left:calc(-1 * var(--lx,0px));top:var(--ly,0px);width:var(--bw,100%);height:var(--bh,100%);
+    display:none;transform-origin:calc(var(--lx,0px) + var(--lw,0px) / 2) 50%}
+  .seg.lens .thumb.glass .lens-ghost{display:flex}
+  /* Glass, Chromium: real refraction at the rim. The backdrop is bent by a displacement map shaped like
+     a thick convex lens, so the page around the bar curves into the edge of the glass. */
+  .seg.lens.refract .thumb.glass{background:rgba(255,255,255,var(--lens-milk,.04));
+    -webkit-backdrop-filter:var(--lens-filter) brightness(var(--lens-bright,1.1));backdrop-filter:var(--lens-filter) brightness(var(--lens-bright,1.1))}
+  /* over the light track the glass stays nearly clear — just a touch lighter than what it bends */
+  #engineSeg .thumb{--lens-bright:1.03;--lens-milk:0}
+  /* specular rim (light from the top left), inner bevel, and haze where the glass is thickest —
+     painted above everything inside the lens, and only while it is glass */
+  .seg.lens .thumb::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .15s ease;
+    border:1px solid rgba(255,255,255,.55);
+    box-shadow:inset 2px 2px 1px -1px rgba(255,255,255,.95),inset -2px -2px 1px -1px rgba(255,255,255,.55),
+               inset 0 0 14px rgba(255,255,255,.14);
+    background:radial-gradient(120% 90% at 50% 50%,transparent 60%,rgba(255,255,255,.12) 100%)}
+  .seg.lens .thumb.glass::after{opacity:1}
   .slider-row{margin-top:4px}
   .slider-row .top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;font-weight:500}
   .slider-row .val{color:var(--accent2);font-weight:600}
-  input[type=range]{width:100%;accent-color:var(--accent);height:22px}
-  .pill{display:inline-block;padding:3px 11px;border-radius:980px;background:var(--card2);font-size:12px;color:var(--muted);font-weight:500;vertical-align:middle}
+  /* Sliders. The native range input stays on top (keyboard, screen readers and pointer mapping) but is
+     invisible; a drawn track, fill and knob sit beneath it (initLiquidSliders). While the slider is in
+     use the knob lifts into a glass lens over a magnified view of the track — Apple: "the knob transforms
+     into Liquid Glass during interaction". The view is a copy of the track drawn inside the knob and
+     enlarged with it (crisp, unlike bending pixels). --pn (0..1) and --tw (track width) come from JS. */
+  .lslider{position:relative;height:28px;--pn:.5;--tw:300px}
+  .lslider input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;
+    -webkit-appearance:none;appearance:none;background:transparent}
+  .lslider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px}   /* matches the drawn knob */
+  .lslider input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0}
+  .ls-track,.ls-fill{position:absolute;top:50%;height:6px;margin-top:-3px;border-radius:999px;pointer-events:none}
+  .ls-track{left:0;right:0;background:var(--track)}
+  .ls-fill{left:0;width:calc(14px + (100% - 28px) * var(--pn));background:var(--accent)}
+  .ls-knob{position:absolute;top:50%;left:calc(14px + (100% - 28px) * var(--pn));width:28px;height:18px;margin:-9px 0 0 -14px;
+    border-radius:999px;background:#fff;pointer-events:none;
+    box-shadow:0 1px 4px rgba(0,0,0,.24),0 0 0 .5px rgba(0,0,0,.08);
+    transition:transform .32s cubic-bezier(.34,1.5,.5,1),background .16s ease,box-shadow .16s ease}
+  .lslider.lifting .ls-knob{transform:scale(1.75);background:var(--knob-face);overflow:hidden;
+    box-shadow:inset 0 0 0 .6px rgba(255,255,255,.95),inset .8px .8px .6px rgba(255,255,255,.9),
+               inset 0 -1px 1.5px rgba(0,0,0,.1),0 3px 10px rgba(0,0,0,.18)}
+  /* the track under the knob, in knob coordinates: shifted so it lines up with the real one */
+  .ls-mag{position:absolute;top:6px;height:6px;width:var(--tw);left:calc(-1 * (var(--tw) - 28px) * var(--pn));
+    border-radius:999px;display:none;background:var(--track-solid)}
+  .ls-mag::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(14px + (var(--tw) - 28px) * var(--pn));
+    border-radius:999px;background:var(--accent)}   /* the fill, with its rounded end, as Apple's shows under the glass */
+  .lslider.lifting .ls-mag{display:block}
+  .lslider:has(input:focus-visible) .ls-knob{box-shadow:0 0 0 4px var(--ring),0 1px 4px rgba(0,0,0,.24)}
+  .pill{display:inline-block;padding:3px 11px;border-radius:980px;background:var(--chip);
+    font-size:12px;color:var(--muted);font-weight:500;vertical-align:middle}
   hr{border:none;border-top:1px solid var(--line);margin:24px 0}
   .radio-row{display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-top:8px}
   .radio-row label{display:flex;align-items:center;gap:7px;margin:0;font-weight:400;font-size:15px}
-  a.dl{color:var(--accent);font-weight:500;text-decoration:none;font-size:15px}
+  a.dl{color:var(--accent2);font-weight:500;text-decoration:none;font-size:15px}
   a.dl:hover{text-decoration:underline}
-  input[type=checkbox],input[type=radio]{accent-color:var(--accent);width:17px;height:17px}
+  input[type=radio]{accent-color:var(--accent);width:17px;height:17px}
+  /* Checkboxes render as switches; like the slider, the knob turns to glass (and stretches) while pressed */
+  input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:48px;height:28px;margin:0;
+    border-radius:999px;background:var(--switch-off);box-shadow:inset 0 0 0 1px var(--switch-edge);cursor:pointer;
+    transition:background .25s ease,box-shadow .25s ease}   /* the edge carries the off state's 3:1 contrast */
+  input[type=checkbox]::before{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:999px;background:#fff;
+    box-shadow:0 2px 5px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.06);
+    transition:left .32s cubic-bezier(.34,1.45,.5,1),width .2s ease,transform .2s ease,background .2s ease,box-shadow .2s ease}
+  input[type=checkbox]:checked{background:var(--switch-on);box-shadow:inset 0 0 0 1px var(--switch-on)}
+  input[type=checkbox]:checked::before{left:22px}
+  input[type=checkbox]:active::before{width:32px;transform:scale(1.18);background:rgba(255,255,255,.2);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),inset 1px 1px 1px #fff,0 4px 12px rgba(0,0,0,.22)}
+  input[type=checkbox]:checked:active::before{left:14px}
+  input[type=checkbox]:focus-visible{outline:none;box-shadow:0 0 0 4px var(--ring),inset 0 0 0 1px var(--switch-edge)}
   ::selection{background:var(--ring)}
-  .drop{margin-top:18px;border:1.5px dashed var(--line);border-radius:16px;padding:28px 16px;text-align:center;
+  .drop{margin-top:18px;border:1.5px dashed var(--line);border-radius:20px;padding:28px 16px;text-align:center;
     background:var(--card2);transition:border-color .15s,background .15s}
   .drop.over{border-color:var(--accent);background:var(--ring)}
-  .drop .btn.secondary{background:var(--card)}  /* default secondary bg matches the zone */
-  .drop .btn.secondary:hover{background:var(--line)}
-  .mzlist{margin-top:10px;max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+  .mzlist{margin-top:10px;max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--field)}
   .mzlist table{width:100%;border-collapse:collapse;font-size:14px}
-  .mzlist th{position:sticky;top:0;background:var(--card2);text-align:left;font-weight:590;padding:8px 12px}
-  .mzlist td{padding:7px 12px;border-top:1px solid var(--line);word-break:break-all}
+  .mzlist th{position:sticky;top:0;background:var(--field-head);text-align:left;font-weight:590;padding:11px 14px}
+  .mzlist td{padding:10px 14px;border-top:1px solid var(--line);word-break:break-all}
   .mzlist td:last-child{white-space:nowrap;word-break:normal}
   .mzlist tr.skip td{color:var(--muted)}
-  @media (max-width:520px){ #modeTabs button{padding:9px 6px;font-size:13px;line-height:1.25} }
+  /* Reduce Motion: no slides, swells or springs — state changes land at once */
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;scroll-behavior:auto !important}
+  }
+  @media (max-width:520px){ #modeTabs button,#modeTabs .ghost-btn{padding:8px 4px;font-size:12px} #modeTabs .fit{white-space:normal;text-align:center} }
 </style>
 
 <div class="wrap">
@@ -93,10 +279,16 @@
   <p class="sub">Azure &amp; ElevenLabs speech, background music, and clean PCM output.</p>
 </header>
 
-<div class="seg" id="modeTabs" style="margin:0 auto 22px;display:flex;width:100%;max-width:500px">
-  <button data-mode="single" class="active" style="flex:1">Single</button>
-  <button data-mode="bulk" style="flex:1">Bulk (Excel / CSV)</button>
-  <button data-mode="makezip" style="flex:1">Make ZIP</button>
+<div class="seg" id="modeTabs" style="margin:0 auto 32px;display:flex;width:100%;max-width:540px">
+  <button data-mode="single" class="active" style="flex:1"><span class="fit">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9" width="3" height="6" rx="1.5"/><rect x="7" y="5.5" width="3" height="13" rx="1.5"/><rect x="11.5" y="2.5" width="3" height="19" rx="1.5"/><rect x="16" y="6.5" width="3" height="11" rx="1.5"/><rect x="20.5" y="9.5" width="3" height="5" rx="1.5"/></svg>
+    <span>Single</span></span></button>
+  <button data-mode="bulk" style="flex:1"><span class="fit">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm.5 5.5v4h5.5v-4zm7.5 0v4h5.5v-4zm-7.5 6v4h5.5v-4zm7.5 0v4h5.5v-4z"/></svg>
+    <span>Bulk (Excel / CSV)</span></span></button>
+  <button data-mode="makezip" style="flex:1"><span class="fit">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="5.5" rx="1.6"/><path fill-rule="evenodd" d="M3.5 10h17v8.5A2.5 2.5 0 0 1 18 21H6a2.5 2.5 0 0 1-2.5-2.5zm6 2.5a1 1 0 0 0 0 2h5a1 1 0 0 0 0-2z"/></svg>
+    <span>Make ZIP</span></span></button>
 </div>
 
 <!-- STEP 1: SPEECH -->
@@ -326,6 +518,13 @@ const bust = () => '?t=' + Date.now();
 let SID = localStorage.getItem('tts_sid');
 if(!SID){ SID = 'u' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); localStorage.setItem('tts_sid', SID); }
 function setStatus(el, msg, cls){ el.textContent = msg; el.className = 'status ' + (cls||''); }
+// Slider fill: the custom track paints its filled share from --p. Dragging is caught below; code that
+// sets a slider's value must call this too (fmtSel does, for the trim handles).
+function syncRange(el){
+  const min = +el.min || 0, max = el.max === '' ? 100 : +el.max, v = +el.value;
+  (el.closest('.lslider') || el).style.setProperty('--pn', max > min ? (v - min) / (max - min) : 0);
+}
+document.addEventListener('input', e => { if(e.target.matches && e.target.matches('input[type=range]')) syncRange(e.target); });
 async function postJSON(url, body){
   const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
   const j = await r.json();
@@ -450,6 +649,7 @@ function fmtSel(){
   $('tStart').textContent = s.toFixed(2)+' s';
   $('tEnd').textContent = e.toFixed(2)+' s';
   $('tLen').textContent = Math.max(0, e-s).toFixed(2)+' s';
+  syncRange($('trimStart')); syncRange($('trimEnd'));
 }
 function onMusicReady(j, label){
   musicReady = true; musicDur = j.duration; musicOrigFile = j.file;
@@ -600,7 +800,7 @@ async function renderOne(text, base){
 
 function makeRow(i, filename, text){
   const wrap = document.createElement('div');
-  wrap.style.cssText = 'border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--card2)';
+  wrap.style.cssText = 'border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;background:var(--card2)';
   wrap.innerHTML =
     '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center">'
     + '<b style="color:var(--accent2)">'+filename+'</b><span class="status" id="bst_'+i+'"></span></div>'
@@ -981,22 +1181,163 @@ $('mzRun').addEventListener('click', async () => {
   }
 });
 
-/* ---------------- iOS-style sliding segmented controls ---------------- */
-function initSeg(seg){
-  if(!seg) return;
+// Real refraction needs SVG filters on a backdrop, which only Chromium renders.
+const CHROMIUM = !!(navigator.userAgentData && navigator.userAgentData.brands.some(b => /Chromium/.test(b.brand)));
+
+// One SVG <filter> per refracting element; its feImage carries that element's displacement map.
+function refractFilter(id, scale){
+  const NS = 'http://www.w3.org/2000/svg';
+  let defs = document.getElementById('refract-defs');
+  if(!defs){
+    defs = document.createElementNS(NS, 'svg'); defs.id = 'refract-defs';
+    defs.setAttribute('width', '0'); defs.setAttribute('height', '0'); defs.setAttribute('aria-hidden', 'true');
+    defs.style.position = 'absolute'; document.body.appendChild(defs);
+  }
+  const f = document.createElementNS(NS, 'filter'), img = document.createElementNS(NS, 'feImage'), dm = document.createElementNS(NS, 'feDisplacementMap');
+  const set = (el, attrs) => Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+  set(f, { id, x: 0, y: 0, width: 1, height: 1, 'color-interpolation-filters': 'sRGB' });
+  set(img, { x: 0, y: 0, width: 100, height: 100, preserveAspectRatio: 'none', result: 'map' });
+  set(dm, { in: 'SourceGraphic', in2: 'map', scale, xChannelSelector: 'R', yChannelSelector: 'G', result: 'bent' });
+  const soften = document.createElementNS(NS, 'feGaussianBlur');   // displaced pixels aren't interpolated: smooth the steps
+  set(soften, { in: 'bent', stdDeviation: .3 });
+  f.append(img, dm, soften); defs.appendChild(f);
+  return { img, dm };
+}
+
+// Displacement map for a thick convex lens of W x H with corner radius R: each pixel says where to
+// sample the backdrop from — pulled toward the centre across the face (mag) and steeply over the
+// rounded bevel at the rim. With fall > 0 the face magnification is strongest in the middle and fades
+// toward the edges, so a label at the centre reads larger while the rim still shows what lies beyond.
+// Encoded for feDisplacementMap: R/G = 128 + offset / scale * 255. The map is rendered at the screen's
+// pixel density (Retina = 2x) so the bend doesn't step in visible blocks; distances stay in CSS px.
+function lensMap(W, H, R, scale, { bevel: BEVEL = 16, rim: RIM = 12, mag: MAG = .05, fall: FALL = 0 } = {}){
+  const res = Math.min(3, Math.max(1, Math.ceil(window.devicePixelRatio || 1))), PW = W * res, PH = H * res;
+  const c = document.createElement('canvas'); c.width = PW; c.height = PH;
+  const ctx = c.getContext('2d'), img = ctx.createImageData(PW, PH), px8 = img.data;
+  const hx = W / 2 - R, hy = H / 2 - R, enc = v => Math.max(0, Math.min(255, Math.round(255 * (v / scale + .5))));
+  for(let py = 0; py < PH; py++) for(let px = 0; px < PW; px++){
+    const x = (px + .5) / res, y = (py + .5) / res;
+    const dx = x - W / 2, dy = y - H / 2, qx = Math.abs(dx) - hx, qy = Math.abs(dy) - hy;
+    let edge, nx, ny;   // distance outside the rounded rect (negative inside) and outward normal
+    if(qx > 0 && qy > 0){ const l = Math.hypot(qx, qy); edge = l - R; nx = qx / l; ny = qy / l; }
+    else if(qx > qy){ edge = qx - R; nx = 1; ny = 0; } else { edge = qy - R; nx = 0; ny = 1; }
+    nx *= Math.sign(dx) || 1; ny *= Math.sign(dy) || 1;
+    const t = Math.max(0, Math.min(1, 1 + edge / BEVEL)), pull = RIM * (1 - Math.sqrt(1 - t * t));   // circular bevel
+    const m = MAG * Math.exp(-FALL * ((dx / (W / 2)) ** 2 + (dy / (H / 2)) ** 2));                   // face magnification
+    const i = (py * PW + px) * 4;
+    px8[i] = enc(-dx * m - nx * pull); px8[i + 1] = enc(-dy * m - ny * pull); px8[i + 2] = 128; px8[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c.toDataURL();
+}
+
+// Liquid-glass selection for a segmented control. JS-driven rather than a CSS transition so the glass
+// can swell past the track while it travels and then shrink back with a small squeeze, and so its
+// refraction map and stand-in bar stay aligned on every frame.
+//   inset: resting gap between selection and track edge   swell: how far it grows when lifted
+//   grow: extra width when lifted   radius: corner radius of the lifted lens   map: lensMap() options
+//   magnify: how much larger the labels read under the fully lifted glass
+function initLens(seg, { inset, swell, grow, radius, map, magnify = .3 }){
+  const tabs = [...seg.querySelectorAll(':scope > button')];   // the real buttons, never the copy inside the glass
   const thumb = document.createElement('span');
   thumb.className = 'thumb';
   seg.insertBefore(thumb, seg.firstChild);
-  const place = () => {
-    const b = seg.querySelector('button.active') || seg.querySelector('button');
-    if(b){ thumb.style.left = b.offsetLeft + 'px'; thumb.style.width = b.offsetWidth + 'px'; }
+  seg.classList.add('lens');
+  // A copy of the labels lives inside the glass and is scaled up while it's lifted: real text re-rendered
+  // larger stays crisp. Spans, not buttons, inert and hidden from assistive tech, so nothing (click
+  // handlers, button.active lookups, focus) can mistake it for the real control.
+  const ghost = document.createElement('div');
+  ghost.className = 'lens-ghost'; ghost.inert = true; ghost.setAttribute('aria-hidden', 'true');
+  thumb.appendChild(ghost);
+  const syncGhost = () => {
+    const cs = getComputedStyle(seg);
+    ghost.style.padding = cs.padding; ghost.style.gap = cs.columnGap;
+    ghost.innerHTML = tabs.map(b => '<span class="ghost-btn' + (b.classList.contains('active') ? ' active' : '') + '" style="'
+      + (b.getAttribute('style') || '') + '">' + b.innerHTML + '</span>').join('');
   };
-  seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => requestAnimationFrame(place)));
-  window.addEventListener('resize', place);
-  requestAnimationFrame(place);
-  seg._place = place;
+  const SCALE = 90, filt = CHROMIUM ? refractFilter(seg.id + '-refract', SCALE) : null, fe = filt && filt.img;
+  if(fe){ seg.classList.add('refract'); thumb.style.setProperty('--lens-filter', 'url(#' + seg.id + '-refract)'); }
+  // One map, built ahead of time for the widest lifted lens and stretched to the lens every frame.
+  // Swapping maps per move would make the first frames wait on an image decode and render wrong.
+  let mapKey = '';
+  const ensureMap = () => {
+    if(!fe) return;
+    const W = Math.round(Math.max(...tabs.map(b => b.offsetWidth)) + 2 * grow);
+    const H = Math.round(seg.clientHeight + 2 * (swell - inset)), k = W + 'x' + H;
+    if(k !== mapKey && W > 0){ mapKey = k; fe.setAttribute('href', lensMap(W, H, radius, SCALE, map)); }
+  };
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const smooth = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+  let cur = null, lift = 0, raf = 0;   // lift carries over when a click interrupts a move
+  const target = () => {   // at rest the selection fills the active segment
+    const b = tabs.find(t => t.classList.contains('active')) || tabs[0];
+    return { x: b.offsetLeft, w: b.offsetWidth };
+  };
+  const draw = (x, w, g) => {   // g: 0 resting, 1 fully lifted, below 0 squeezed
+    const o = -inset + swell * g, gx = grow * g, L = x - gx, W = w + 2 * gx, H = seg.clientHeight + 2 * o, st = thumb.style;
+    const r = g > 0 ? H / 2 + (radius - H / 2) * Math.min(1, g) : H / 2;   // capsule at rest, rounded lens when lifted
+    st.left = L + 'px'; st.width = W + 'px'; st.top = st.bottom = -o + 'px'; st.borderRadius = r + 'px';
+    st.setProperty('--lx', L + 'px'); st.setProperty('--lw', W + 'px'); st.setProperty('--ly', o + 'px');
+    st.setProperty('--bw', seg.clientWidth + 'px'); st.setProperty('--bh', seg.clientHeight + 'px');
+    ghost.style.transform = 'scale(' + (1 + magnify * Math.max(0, Math.min(1, g))) + ')';   // grows with the lift
+    if(fe){
+      fe.setAttribute('width', W); fe.setAttribute('height', H);
+      // the rim bends in proportion to the lift too: nothing at rest, full strength when swollen
+      filt.dm.setAttribute('scale', SCALE * Math.max(0, Math.min(1, g)));
+    }
+  };
+  const place = animate => {
+    if(!seg.clientWidth) return;   // hidden (e.g. the Speech card in Make ZIP mode); placed again when shown
+    const to = target();
+    cancelAnimationFrame(raf);
+    ensureMap();
+    if(!animate || !cur || reduceMotion.matches){ cur = to; lift = 0; thumb.classList.remove('glass'); draw(to.x, to.w, 0); return; }
+    syncGhost();
+    thumb.classList.add('glass');   // lifts into glass for the move
+    const from = cur, g0 = lift, t0 = performance.now(), D = 700;
+    const step = now => {
+      const u = Math.min(1, (now - t0) / D);
+      const p = 1 - Math.pow(1 - smooth((u - .06) / .6), 2);        // travel: done by ~2/3 of the way
+      const g = u < .62 ? g0 + (1 - g0) * smooth(u / .2)                // lift quickly (from wherever it was), stay lifted while moving
+              : u < .9 ? 1 - 1.15 * smooth((u - .62) / .28)            // shrink once it lands, a touch past rest...
+              : -.15 * (1 - smooth((u - .9) / .1));                     // ...then settle
+      cur = { x: from.x + (to.x - from.x) * p, w: from.w + (to.w - from.w) * p };
+      lift = g; draw(cur.x, cur.w, g);
+      if(u > .62 && g < .05) thumb.classList.remove('glass');   // back inside: a plain selection again
+      if(u < 1) raf = requestAnimationFrame(step); else { cur = to; lift = 0; draw(to.x, to.w, 0); }
+    };
+    raf = requestAnimationFrame(step);
+  };
+  tabs.forEach(b => b.addEventListener('click', () => place(true)));
+  window.addEventListener('resize', () => place(false));
+  requestAnimationFrame(() => place(false));
+  seg._place = () => place(false);
 }
-['engineSeg','modeTabs'].forEach(id => initSeg($(id)));
+
+// Sliders: wrap each native range input with a drawn track, fill and knob (see .lslider). The knob
+// lifts into a magnifying glass lens while the slider is dragged or stepped with the keyboard.
+function initLiquidSliders(){
+  const widths = new ResizeObserver(entries => entries.forEach(e => e.target.style.setProperty('--tw', e.contentRect.width + 'px')));
+  document.querySelectorAll('input[type=range]').forEach(input => {
+    const wrap = document.createElement('div');
+    wrap.className = 'lslider';
+    wrap.innerHTML = '<span class="ls-track"></span><span class="ls-fill"></span><span class="ls-knob"><span class="ls-mag"></span></span>';
+    input.parentNode.insertBefore(wrap, input); wrap.appendChild(input);
+    const set = on => wrap.classList.toggle('lifting', on);
+    input.addEventListener('pointerdown', () => set(true));
+    ['pointerup', 'pointercancel', 'blur'].forEach(t => input.addEventListener(t, () => set(false)));
+    input.addEventListener('keydown', e => {
+      if(!/^(Arrow|Page|Home|End)/.test(e.key)) return;
+      set(true); clearTimeout(wrap._settle); wrap._settle = setTimeout(() => set(false), 450);
+    });
+    syncRange(input);
+    widths.observe(wrap);   // the copy of the track inside the knob needs the real track's width
+  });
+  window.addEventListener('pointerup', () => document.querySelectorAll('.lslider.lifting').forEach(w => w.classList.remove('lifting')));
+}
+initLens($('modeTabs'), { inset: 6, swell: 20, grow: 10, radius: 34, map: { bevel: 16, rim: 12, mag: .03 } });
+initLens($('engineSeg'), { inset: 4, swell: 12, grow: 8, radius: 24, map: { bevel: 12, rim: 9, mag: .03 } });
+initLiquidSliders();
 // reposition once fonts/layout settle
 window.addEventListener('load', () => ['engineSeg','modeTabs'].forEach(id => $(id)._place && $(id)._place()));
 </script>
