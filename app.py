@@ -312,12 +312,18 @@ def synth(d, sid, tag="t"):
     return tts_azure(d, sid, tag) if engine == "azure" else tts_elevenlabs(d, sid, tag)
 
 
+# A page loaded before batches existed would silently fall back to zipping every clip this
+# browser ever made (the mixed-language bug), so such requests are refused instead.
+STALE_PAGE = ("TTS Studio was updated — refresh this page (Cmd+Shift+R on Mac, Ctrl+F5 on Windows) "
+              "and run Generate All again.")
+
+
 def bulk_prefix(sid, batch):
-    """Filename prefix for one Bulk run. Each "Generate All" sends its own batch id, so
-    the package holds only that run's clips — not earlier sheets or Single exports.
-    Requests without one (pages loaded before batches existed) keep the old prefix."""
+    """Filename prefix for one Bulk run, or None if the request has no batch id. Each
+    "Generate All" sends its own id, so the package holds only that run's clips — not
+    earlier sheets or Single exports."""
     batch = re.sub(r"[^A-Za-z0-9]", "", str(batch or ""))[:24]
-    return f"{sid}_b{batch}__" if batch else f"{sid}__"
+    return f"{sid}_b{batch}__" if batch else None
 
 
 def mix_and_encode(sid, speech, use_music, music_vol, fmt, out_base, tag="t", prefix=None):
@@ -381,6 +387,9 @@ def api_render():
     Used by the Bulk tab and per-row regeneration."""
     d = request.get_json(force=True)
     sid = clean_sid(d.get("sid"))
+    prefix = bulk_prefix(sid, d.get("batch"))
+    if prefix is None:
+        return jsonify(error=STALE_PAGE), 409
     tag = uuid.uuid4().hex[:8]  # unique temp namespace so 3-at-a-time renders don't collide
     samples, err = synth(d, sid, tag)
     if err:
@@ -388,8 +397,7 @@ def api_render():
     out_name, dl, dur, err = mix_and_encode(
         sid, samples, bool(d.get("use_music")),
         float(d.get("music_volume", 15)) / 100.0,
-        d.get("format", "pcm_8000"), d.get("output_name") or "output", tag,
-        prefix=bulk_prefix(sid, d.get("batch")))
+        d.get("format", "pcm_8000"), d.get("output_name") or "output", tag, prefix=prefix)
     if err:
         return jsonify(error=err), 500
     return jsonify(file=out_name, download_name=dl, duration=dur, format=d.get("format", "pcm_8000"))
@@ -495,7 +503,10 @@ def bulk_zip():
     d = request.get_json(force=True)
     sid = clean_sid(d.get("sid"))
     folder = safe_name(d.get("folder") or "prompts")
-    zbuf = make_package(bulk_prefix(sid, d.get("batch")), folder)
+    prefix = bulk_prefix(sid, d.get("batch"))
+    if prefix is None:
+        return jsonify(error=STALE_PAGE), 409
+    zbuf = make_package(prefix, folder)
     if zbuf is None:
         return jsonify(error="No generated files yet."), 400
     return send_file(zbuf, mimetype="application/zip", as_attachment=True, download_name=folder + ".zip")
