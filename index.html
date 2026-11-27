@@ -590,8 +590,11 @@ $('sheetSel').addEventListener('change', () => loadSheet(parseInt($('sheetSel').
 /* ---------------- Bulk: generate all ---------------- */
 function sanitizeName(s){ return (s||'').replace(/[<>:"/\\|?*\n\r]/g,'').replace(/\s+/g,'_'); }
 
+// One id per "Generate All": the server files this run's clips under it, so the package
+// (and any row regenerated later) contains only this sheet — never an earlier one.
+let bulkBatch = '';
 async function renderOne(text, base){
-  const body = Object.assign({ sid: SID, text, output_name: base }, genSettings(), exportSettings());
+  const body = Object.assign({ sid: SID, batch: bulkBatch, text, output_name: base }, genSettings(), exportSettings());
   return await postJSON('/api/render', body);
 }
 
@@ -628,8 +631,9 @@ $('btnBulk').addEventListener('click', async () => {
   const suffix = $('suffix').value || '';
   const rows = curSheet.rows.filter(r => (r[ti]||'').trim());
   if(!rows.length){ setStatus($('stBulk'), 'No non-empty text rows.', 'err'); return; }
-  $('bulkResults').innerHTML = ''; $('zipLink').style.display='none';
+  $('bulkResults').innerHTML = ''; $('zipLink').style.display='none'; $('zipBtn').style.display='none';
   $('btnBulk').disabled = true;
+  bulkBatch = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const conc = Math.max(1, parseInt($('conc').value) || 3);
 
   // create all cards up front, in order
@@ -667,7 +671,7 @@ async function downloadPackage(endpoint, folderInput, st){
   setStatus(st, 'Building MakeZip package…', 'busy');
   try{
     const r = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ sid: SID, folder })});   // meta values are fixed server-side
+      body: JSON.stringify({ sid: SID, batch: bulkBatch, folder })});   // meta values are fixed server-side
     if(!r.ok){ let m='HTTP '+r.status; try{ m=(await r.json()).error||m; }catch(e){} throw new Error(m); }
     const blob = await r.blob();
     const url = URL.createObjectURL(blob);
