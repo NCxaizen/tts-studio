@@ -42,6 +42,7 @@
     --tab-ink:rgba(255,255,255,.92); --tabbar-shadow:0 14px 34px rgba(5,96,220,.32),0 2px 6px rgba(5,60,140,.18);
     --seg-solid:#e7e8ed;   /* the segmented track as it renders on a card, opaque — drawn inside the glass */
     --knob-face:#f3f5f9; --track-solid:#dcdfe5;   /* the card and slider track, opaque — drawn inside the slider knob */
+    --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5l4.5 4.5 4.5-4.5' fill='none' stroke='%235d6169' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");   /* select arrow, in the secondary-text colour */
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -65,6 +66,7 @@
       --tabbar:#16171c; --tabbar-rim:rgba(255,255,255,.10); --lens-tint:rgba(255,255,255,.22); --tab-sel:rgba(255,255,255,.15);
       --tab-ink:rgba(255,255,255,.55); --tabbar-shadow:0 14px 34px rgba(10,15,30,.28),0 2px 6px rgba(0,0,0,.18);
       --seg-solid:#2e3037; --knob-face:#1f2129; --track-solid:#3b3d45;
+      --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5l4.5 4.5 4.5-4.5' fill='none' stroke='%23a1a1a8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     }
   }
   /* "Reduce transparency" (macOS / iOS accessibility): solid surfaces, no blur, no wallpaper */
@@ -85,13 +87,15 @@
            --line:rgba(30,35,50,.45); --card-line:rgba(30,35,50,.35); --track:rgba(40,45,60,.45); --seg-track:rgba(90,90,100,.3);
            --switch-off:rgba(60,66,80,.45); --switch-edge:rgba(30,35,50,.85); --switch-on:#146c31;
            --tabbar:#0047b3; --tab-ink:#fff; --tab-sel:rgba(255,255,255,.2); --track-solid:#9aa0ab;
+           --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5l4.5 4.5 4.5-4.5' fill='none' stroke='%233f4249' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
            --rim:rgba(30,35,50,.35); --lens-tint:rgba(255,255,255,.16); }
   }
   @media (prefers-contrast: more) and (prefers-color-scheme: dark){
     :root{ --surface:rgba(20,22,28,.97); --card2:rgba(255,255,255,.1); --field:rgba(0,0,0,.75); --muted:#d1d1d6;
            --line:rgba(255,255,255,.42); --card-line:rgba(255,255,255,.32); --track:rgba(255,255,255,.42); --seg-track:rgba(150,150,160,.45);
            --switch-off:rgba(255,255,255,.3); --switch-edge:rgba(255,255,255,.7); --rim:rgba(255,255,255,.4); --lens-tint:rgba(255,255,255,.3);
-           --tabbar:#16171c; --tab-ink:rgba(255,255,255,.82); --track-solid:#6b6e78; }
+           --tabbar:#16171c; --tab-ink:rgba(255,255,255,.82); --track-solid:#6b6e78;
+           --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5l4.5 4.5 4.5-4.5' fill='none' stroke='%23d1d1d6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
   }
 
   *{box-sizing:border-box}
@@ -116,6 +120,10 @@
   textarea:focus,input[type=text]:focus,input[type=number]:focus,select:focus{
     border-color:var(--accent);box-shadow:0 0 0 4px var(--ring)}
   textarea{min-height:110px;resize:vertical;line-height:1.5}
+  /* Selects: the native arrow hugs the right edge, so it's replaced by a chevron inset like the text,
+     with room reserved so long option names never run under it */
+  select{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:pointer;
+    background-image:var(--chevron);background-repeat:no-repeat;background-position:right 16px center;background-size:12px 8px}
   .row{display:flex;gap:16px;flex-wrap:wrap}
   .row>div{flex:1;min-width:160px}
 
